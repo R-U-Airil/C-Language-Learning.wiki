@@ -2,8 +2,75 @@
 ## 全局变量部分
 今天做作业有一道例题是联系外部变量的定义与声明，出于个人的强迫症，我把sub1,sub2两个函数都移到了main的前面，然后忽视了最后一句的`int exvar；`，由此引出了一系列有意思的问题。
 ***
+首先要说明的一点是，任何时候，对同一个变量定义两次都会报错，所以不要干这种事。
 先来看两条语句
-```C {.line-numbers}
+```C 
 extern int i;
 int i;
 ```
+这两句话的区别在哪里呢？
+前者必定是个变量声明，后者则既可能是个声明，也可能是个定义，这就要看下面的解释了。
+首先可以肯定，单独的写一句
+```C
+extern int i;
+```
+肯定是会报错的————变量i并没有被定义。而且我们还会发现，只要你写过这句话，你在main里再写
+```C
+int i;
+```
+只会被视作是声明而非定义，因此依然会报错，比如这样：
+```C
+#include ...
+...
+int main(){
+    extern int exvar;
+    int exvar;
+    exvar = 0;
+    printf("%d\n", exvar);
+}
+```
+会报错。
+![](https://raw.githubusercontent.com/R-U-Airil/C-Language-Learning/master/TIM%E6%88%AA%E5%9B%BE20181106001710.jpg)
+
+即便你写成
+```C
+#include ...
+...
+int main(){
+    extern int exvar;
+    int exvar = 0;
+    printf("%d\n", exvar);
+}
+```
+或者
+```C
+#include ...
+...
+int main(){
+    extern int exvar = 0;
+    printf("%d\n", exvar);
+}
+```
+也是会报错的。第一种是因为`int exvar = 0;`这是个局部变量定义，和前面的声明矛盾：
+![](https://raw.githubusercontent.com/R-U-Airil/C-Language-Learning/master/TIM%E6%88%AA%E5%9B%BE20181106004220.jpg)
+
+第二种，会提示你用extern声明的同时不能定义此变量，这也是extern的另一性质。
+![](https://raw.githubusercontent.com/R-U-Airil/C-Language-Learning/master/TIM%E6%88%AA%E5%9B%BE20181106004311.jpg)
+
+**正确的方式是什么？** 把`int exvar;`语句写在main的前面，这种情况下不在main里声明也没关系，因为这样定义的变量默认带有extern标记（？）并且自动初始化为0。或者是在main中用extern声明后在main结束之后补上一句`int exvar;`作为定义（当然愿意初始化也行，不初始化则默认初始化为0）。
+
+*不过也有能满足我的强迫症——main一定要在最后面——的方法*
+如果我们写
+```C
+#include ...
+...
+
+extern int exvar;
+
+int main(){
+    printf("%d\n", exvar);
+}
+```
+这种情况下exvar又成了已定义变量，和上面的在行内写`extern int exvar = 0;`报错的情况矛盾，然而它就是这么编译……
+但是如果main中不声明，只在main后面写了`extern int x;`或者`int x;`，它们还是只会被认为是声明，并且如果这种情况下再初始化它们，错误只会更加严重。
+**所以在所有函数前面把全局变量的定义写好才是正道啊233**
