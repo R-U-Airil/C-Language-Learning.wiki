@@ -61,6 +61,7 @@ int main(){
 
 *不过也有能满足我的强迫症——main一定要在最后面——的方法* 
 <a id = "specialeg">
+
 如果我们写
 ```C
 #include ...
