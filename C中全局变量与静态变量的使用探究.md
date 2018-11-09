@@ -81,8 +81,26 @@ int main(){
 ##2018.11.9 补充
 此前好奇了一下在main的前面，普通的`int x;`和特别注明的`Extern int x;`有什么区别（我之前的猜测是第一种定义法没法用在多文件里）
 然后就写了一份代码：
-mainExtern.c
 ```C
+//mainExtern.c
 #include<stdio.h>
 
+int x;
+extern int y;
+
+void func(void);
+
+int main(int argc, char const* argv[]){
+     extern int z;
+     z = 3;
+     func();
+     return 0;
+}
+//funcExtern.c
+#include<stdio.h>
+
+void func(void){
+       printf(“%d %d %d”, x, y, z);
+}
 ```
+然后会报funcExtern.c中x, y, z未定义。
