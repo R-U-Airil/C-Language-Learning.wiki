@@ -104,3 +104,40 @@ void func(void){
 }
 ```
 然后会报funcExtern.c中x, y, z未定义。
+## 静态变量
+代码如下
+
+```C
+//mainStatic.c
+#include<stdio.h>
+
+void func(int t){
+    static int x = 1;
+    printf("Defined: x = %d\n", x);
+    static int y = 2;
+    printf("Time %d: y = %d", t, y);
+    ++y;
+}
+//funcStatic.c
+#include<stdio.h>
+
+void func(int t){
+    static int x = 1;
+    printf("Defined: x = %d\n", x);
+    static int y = 2;
+    printf("Time %d: y = %d", t, y);
+    ++y;
+}
+```
+输出结果：
+
+```
+Defined: x = 1;
+Time 0: y = 2;
+Defined: x = 1;
+Time 1: y = 3;
+Main: x = 0;
+```
+可见
+1. static关键字并不能阻止一个变量名不被再使用，这种情况只会创建两个独立的变量（我猜区分它们的名字的方式和区分不同函数中的同名局部变量的方式相同）
+2. 静态变量的回收确实是在程序结束之后才进行的。离开某个源文件对应的函数并不会导致回收（思考一下也应该是这样，毕竟可执行文件只有一个）
