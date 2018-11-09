@@ -83,5 +83,6 @@ int main(){
 然后就写了一份代码：
 mainExtern.c
 ```C
+#include<stdio.h>
 
 ```
